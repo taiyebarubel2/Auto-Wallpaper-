@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Wallpaper Generator</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.5);
+    }
+    h1 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: .9rem;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+    input[type=file] {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #38bdf8;
+      color: #020617;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    canvas {
+      margin-top: 16px;
+      width: 100%;
+      border-radius: 12px;
+    }
+    .download {
+      margin-top: 12px;
+      display: none;
+      text-align: center;
+    }
+    a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: .9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Auto Wallpaper Generator</h1>
+    <p>Just screenshot দাও → auto aesthetic wallpaper বানাবে</p>
+
+    <input type="file" id="upload" accept="image/*" />
+    <button onclick="generate()">Generate Wallpaper</button>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="download" id="download">
+      <a id="downloadLink" download="wallpaper.png">Download Wallpaper</a>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    function generate() {
+      const file = document.getElementById('upload').files[0];
+      if (!file) {
+        alert('Screenshot দাও আগে 🙂');
+        return;
+      }
+
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+
+      img.onload = () => {
+        // Android wallpaper size
+        canvas.width = 1080;
+        canvas.height = 2400;
+
+        // Background blur
+        ctx.filter = 'blur(30px)';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Dark overlay
+        ctx.filter = 'none';
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Center original screenshot
+        const scale = Math.min(900 / img.width, 1600 / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const x = (canvas.width - w) / 2;
+        const y = (canvas.height - h) / 2;
+
+        ctx.drawImage(img, x, y, w, h);
+
+        // Enable download
+        const link = document.getElementById('downloadLink');
+        link.href = canvas.toDataURL('image/png');
+        document.getElementById('download').style.display = 'block';
+      };
+    }
+  </script>
+</body>
+</html>
